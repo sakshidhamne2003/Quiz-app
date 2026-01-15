@@ -18,29 +18,33 @@ public class QuizController {
         this.quizService = quizService;
     }
 
-    // ✅ GET QUESTIONS (NO ANSWERS EXPOSED)
+    // ✅ 1. GET QUESTIONS (NO ANSWERS EXPOSED)
     @GetMapping("/questions")
     public ResponseEntity<List<Map<String, Object>>> getQuestions() {
 
+        List<QuizQuestion> questions = quizService.getAllQuestions();
         List<Map<String, Object>> response = new ArrayList<>();
 
-        for (QuizQuestion q : quizService.getAllQuestions()) {
-            response.add(Map.of(
-                    "id", q.getId(),
-                    "question", q.getQuestion(),
-                    "options", List.of(
-                            q.getOptionA(),
-                            q.getOptionB(),
-                            q.getOptionC(),
-                            q.getOptionD()
-                    )
-            ));
+        for (QuizQuestion q : questions) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", q.getId());
+            map.put("question", q.getQuestion());
+
+            // NULL SAFE options
+            List<String> options = new ArrayList<>();
+            options.add(q.getOptionA());
+            options.add(q.getOptionB());
+            options.add(q.getOptionC());
+            options.add(q.getOptionD());
+
+            map.put("options", options);
+            response.add(map);
         }
 
         return ResponseEntity.ok(response);
     }
 
-    // ✅ SUBMIT QUIZ (USERNAME SUPPORTED)
+    // ✅ 2. SUBMIT QUIZ
     @PostMapping("/submit")
     public ResponseEntity<Map<String, Object>> submitQuiz(
             @RequestBody Map<String, Object> request) {
@@ -61,14 +65,16 @@ public class QuizController {
         );
     }
 
-    // ✅ ADD QUESTION (ADMIN)
+    // ✅ 3. ADD QUESTION (ADMIN)
     @PostMapping("/question")
     public ResponseEntity<String> addQuestion(
             @RequestBody QuizQuestion question) {
 
         quizService.addQuestion(question);
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body("Question added successfully");
     }
 }
+
